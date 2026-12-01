@@ -23,21 +23,18 @@ i32list get_counts(i32list ids, arena *perm) {
 
 i32list least3(i32list counts, arena *perm) {
     i32list _least3 = new_i32list(3, 3, perm);
-    i32list _least3_counts = new_i32list(3, 3, perm);
-    _least3_counts.data[0] = INT32_MAX;
-    _least3_counts.data[1] = INT32_MAX;
-    _least3_counts.data[2] = INT32_MAX;
+    i32 _least3_counts[3] = {INT32_MAX, INT32_MAX, INT32_MAX};
     for (int i = 0; i < 1000; i++) {
         if (counts.data[i] > 0) {
             for (int j = 0; j < 3; j++) {
-                if (counts.data[i] < _least3_counts.data[j]) {
+                if (counts.data[i] < _least3_counts[j]) {
                     // shift lower counts down
                     for (int k = 2; k > j; k--) {
                         _least3.data[k] = _least3.data[k - 1];
-                        _least3_counts.data[k] = _least3_counts.data[k - 1];
+                        _least3_counts[k] = _least3_counts[k - 1];
                     }
                     _least3.data[j] = i;
-                    _least3_counts.data[j] = counts.data[i];
+                    _least3_counts[j] = counts.data[i];
                     break;
                 }
             }
