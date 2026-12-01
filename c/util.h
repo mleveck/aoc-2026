@@ -121,6 +121,11 @@ RET:
     return fstr;
 }
 
+typedef struct i32list {
+    i32 *data;
+    size len;
+} i32list;
+
 typedef struct i64list {
     i64 *data;
     size len;
@@ -147,6 +152,14 @@ static inline i64 sum(i64list list) {
 
 static inline i64 product(i64list list) {
     i64 res = 1;
+    for (usize i = 0; i < list.len; i++) {
+        res *= list.data[i];
+    }
+    return res;
+}
+
+static inline i32 prodi32(i32list list) {
+    i32 res = 1;
     for (usize i = 0; i < list.len; i++) {
         res *= list.data[i];
     }
@@ -454,10 +467,6 @@ static inline i32 to_i32(s8 str, arena scratch) {
     return num;
 }
 
-typedef struct {
-    i32 *data;
-    size len;
-} i32list;
 
 typedef struct {
     f64 *data;

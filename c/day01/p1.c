@@ -2,44 +2,44 @@
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <stdlib.h>
 
-
-static i64 counts[1000] = {0};
-
-int countcmp (const void *n1_ptr, const void *n2_ptr) {
-    i64 n1 = *(i64*)n1_ptr;
-    i64 n2 = *(i64*)n2_ptr;
-    return (counts[n1] < counts[n2]) - (counts[n1] > counts[n2]); //reverse sort
-}
-
-i64list parse_input(s8list lines, arena *perm, arena scratch) {
-    i64list ids = new_i64list(lines.len, 0, perm);
+i32list parse_input(s8list lines, arena *perm, arena scratch) {
+    i32list ids = new_i32list(lines.len, 0, perm);
     for (int i = 0; i < lines.len; i++) {
         s8 num_str = lines.data[i];
-        append_i64(&ids, to_long(num_str, scratch));
+        append_i32(&ids, to_i32(num_str, scratch));
     }
     return ids;
 }
 
-void most_common(i64list ids){
+i32list get_counts(i32list ids, arena *perm) {
+    i32list counts = new_i32list(1000, 1000, perm);
     for (size i = 0; i < ids.len; i++) {
-        counts[ids.data[i]]++;
+        counts.data[ids.data[i]]++;
     }
-    qsort(ids.data, ids.len, sizeof(i64), countcmp);
+    return counts;
 }
 
-i64list dedupe(i64list ids, arena* perm) {
-    i64list unique_ids = new_i64list(ids.len, 0, perm);
-    append_i64(&unique_ids, ids.data[0]);
-    for(size i = 1; i < ids.len; i++){
-        i64 prev = ids.data[i -1];
-        i64 curr = ids.data[i];
-        if (curr != prev) {
-            append_i64(&unique_ids, curr);
+i32list top3(i32list counts, arena *perm) {
+    i32list _top3 = new_i32list(3, 3, perm);
+    i32list _top3_counts = new_i32list(3, 3, perm);
+    for (int i = 0; i < 1000; i++) {
+        if (counts.data[i] > 0) {
+            for (int j = 0; j < 3; j++) {
+                if (counts.data[i] > _top3_counts.data[j]) {
+                    // shift lower counts down
+                    for (int k = 2; k > j; k--) {
+                        _top3.data[k] = _top3.data[k - 1];
+                        _top3_counts.data[k] = _top3_counts.data[k - 1];
+                    }
+                    _top3.data[j] = i;
+                    _top3_counts.data[j] = counts.data[i];
+                    break;
+                }
+            }
         }
     }
-    return unique_ids;
+    return _top3;
 }
 
 int main(int argc, char **argv) {
@@ -47,10 +47,8 @@ int main(int argc, char **argv) {
     arena perm = arena_create(1024L * 80);
     s8 input_text = read_input(argc, argv, &perm);
     s8list lines = get_lines(input_text, &perm);
-    i64list ids = parse_input(lines, &perm, scratch);
-    most_common(ids);
-    i64list unique_ids = dedupe(ids, &perm);
-    i64list top3 = slice_i64l(unique_ids, 0, 3);
-    printf("answer: %lld\n", product(top3));
+    i32list ids = parse_input(lines, &perm, scratch);
+    i32list counts = get_counts(ids, &perm);
+    printf("answer: %d\n", prodi32(top3(counts, &perm)));
     return 0;
 }
