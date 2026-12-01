@@ -8,7 +8,7 @@ i32list parse_input(s8list lines, arena *perm, arena scratch) {
     i32list ids = new_i32list(lines.len, 0, perm);
     for (int i = 0; i < lines.len; i++) {
         s8 num_str = lines.data[i];
-        append_i32(&ids, to_long(num_str, scratch));
+        append_i32(&ids, to_i32(num_str, scratch));
     }
     return ids;
 }
