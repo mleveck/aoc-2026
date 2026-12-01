@@ -1,0 +1,14 @@
+[
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c",
+    "command": "gcc -std=c99 -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c -x c util.h",
+    "file": "util.h"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day01",
+    "command": "gcc -std=c99 -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
+    "file": "p1.c"
+  }
+
+]
