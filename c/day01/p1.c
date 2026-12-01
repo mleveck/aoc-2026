@@ -1,7 +1,4 @@
 #include "../util.h"
-#include <assert.h>
-#include <stdint.h>
-#include <stdio.h>
 
 i32list parse_input(s8list lines, arena *perm, arena scratch) {
     i32list ids = new_i32list(lines.len, 0, perm);
