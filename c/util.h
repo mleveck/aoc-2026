@@ -214,6 +214,12 @@ static inline i32 s8cmp(const void *s1ptr, const void *s2ptr) {
     return 0;
 }
 
+int i64cmp (const void *n1_ptr, const void *n2_ptr) {
+    i64 n1 = *(i64*)n1_ptr;
+    i64 n2 = *(i64*)n2_ptr;
+    return (n1 > n2) - (n1 < n2);
+}
+
 static inline b32 s8equals(s8 s1, s8 s2) { return (s1.len == s2.len && !memcmp(s1.data, s2.data, s1.len)); }
 
 static inline b32 in_s8l(s8list sl, s8 key) {
@@ -400,6 +406,12 @@ void append_u32(u32list *l, u32 num) { l->data[l->len++] = num; }
 
 static inline u32list slice_u32l(u32list l, size start, size end) {
     return (u32list){
+        .data = &l.data[start],
+        .len = (size)(l.len < end ? l.len - start : end - start)};
+}
+
+static inline i64list slice_i64l(i64list l, size start, size end) {
+    return (i64list){
         .data = &l.data[start],
         .len = (size)(l.len < end ? l.len - start : end - start)};
 }
