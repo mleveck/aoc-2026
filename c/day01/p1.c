@@ -24,7 +24,7 @@ i32list top3(i32list counts, arena *perm) {
         if (counts.data[i] > 0) {
             for (int j = 0; j < 3; j++) {
                 if (counts.data[i] > _top3_counts[j]) {
-                    // shift lower counts down
+                    // shift lower counts right 
                     for (int k = 2; k > j; k--) {
                         _top3.data[k] = _top3.data[k - 1];
                         _top3_counts[k] = _top3_counts[k - 1];
