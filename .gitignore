@@ -53,3 +53,13 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# AoC binaries
+c/**/p1
+c/**/p2
+
+# Puzzle inputs (AoC asks not to share them)
+input.txt
+
+# clangd index
+.cache/
