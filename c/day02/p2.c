@@ -12,14 +12,15 @@ i64list get_inst_counts(s8 prog, arena *perm) {
 }
 
 i64 calc_dist(i64list inst_counts) {
-    int wp_idx = 0;
+    size wp_idx = 0;
     i64 total_dist = 0;
     for (int step_dist = 6; step_dist > 0;) {
-        u8 cand_inst = WAYPOINTS[(wp_idx + step_dist) % 6];
-        if (inst_counts.data[cand_inst] > 0) {
+        size cand_wp_idx = (wp_idx + step_dist) % 6;
+        u8 cand_wp = WAYPOINTS[cand_wp_idx];
+        if (inst_counts.data[cand_wp] > 0) {
             total_dist += step_dist;
-            wp_idx = (wp_idx + step_dist) % 6;
-            inst_counts.data[cand_inst]--;
+            wp_idx = cand_wp_idx;
+            inst_counts.data[cand_wp]--;
             step_dist = 6;
             continue;
         }
