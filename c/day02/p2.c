@@ -17,11 +17,18 @@ i64 calc_dist(i64list inst_counts) {
     for (int step_dist = 6; step_dist > 0;) {
         size cand_wp_idx = (wp_idx + step_dist) % 6;
         u8 cand_wp = WAYPOINTS[cand_wp_idx];
-        if (inst_counts.data[cand_wp] > 0) {
-            total_dist += step_dist;
+        i64 cand_counts = inst_counts.data[cand_wp];
+        if (cand_counts > 0) {
+            if (cand_wp_idx == wp_idx) { // same => drain waypoint
+                total_dist += step_dist * cand_counts;
+                inst_counts.data[cand_wp] = 0;
+                step_dist = 5;
+            } else{ // decrement and transition
+                total_dist += step_dist;
+                inst_counts.data[cand_wp]--;
+                step_dist = 6;
+            }
             wp_idx = cand_wp_idx;
-            inst_counts.data[cand_wp]--;
-            step_dist = 6;
             continue;
         }
         step_dist--;
