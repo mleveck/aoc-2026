@@ -23,7 +23,7 @@ i64 calc_dist(i64list inst_counts) {
                 total_dist += step_dist * cand_counts;
                 inst_counts.data[cand_wp] = 0;
                 step_dist = 5;
-            } else{ // decrement and transition
+            } else { // decrement and transition
                 total_dist += step_dist;
                 inst_counts.data[cand_wp]--;
                 step_dist = 6;
