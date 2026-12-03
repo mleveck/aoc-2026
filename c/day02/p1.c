@@ -1,4 +1,5 @@
 #include "../util.h"
+#include "../timing.h"
 
 const i32 COLOR_MAP[256][256] = {
     ['r'] = {['r'] = 6, ['o'] = 1, ['y'] = 2, ['g'] = 3, ['b'] = 4, ['v'] = 5},
@@ -9,8 +10,13 @@ const i32 COLOR_MAP[256][256] = {
     ['v'] = {['r'] = 1, ['o'] = 2, ['y'] = 3, ['g'] = 4, ['b'] = 5, ['v'] = 6},
 };
 int main(int argc, char **argv) {
-    arena perm = arena_create(1024L * 80);
+    arena perm = arena_create(1024L * 4);
     s8 prog = read_input(argc, argv, &perm);
+    prog.len--; // chop \n
+
+    timer t; 
+    timer_start(&t);
+
     i64 dist = 0;
     i64 pos = 'r';
     for (size i = 0; i < prog.len; i++) {
@@ -18,6 +24,9 @@ int main(int argc, char **argv) {
         dist += COLOR_MAP[pos][inst];
         pos = inst;
     }
+
+    timer_end(&t);
     printf("Distance traveled: %lld\n", dist);
+    timer_print(&t, "computer_time", "ns");
     return 0;
 }
