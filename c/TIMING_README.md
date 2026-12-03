@@ -62,6 +62,7 @@ solve:
 ### Starting/Stopping Timers
 - `timer_start(timer *t)` - Start timing
 - `timer_end(timer *t)` - Stop timing
+- `timer_pause(timer *t)` / `timer_resume(timer *t)` - Exclude a section (e.g. file IO) from the measurement; time before the pause and after the resume is summed
 
 ### Getting Elapsed Time
 - `timer_elapsed_ms(timer *t)` - Returns milliseconds

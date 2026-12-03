@@ -19,9 +19,27 @@
 typedef struct {
     struct timespec start;
     struct timespec end;
+    int64_t accum_ns; // time accumulated from earlier start/pause segments
 } timer;
 
+static inline int64_t timespec_diff_ns(struct timespec *a, struct timespec *b) {
+    return (int64_t)(b->tv_sec - a->tv_sec) * 1000000000 +
+           (int64_t)(b->tv_nsec - a->tv_nsec);
+}
+
 static inline void timer_start(timer *t) {
+    t->accum_ns = 0;
+    clock_gettime(TIMER_CLOCK, &t->start);
+}
+
+// Stop counting without ending the timer, e.g. to exclude file IO. Must be
+// followed by timer_resume before the next pause or timer_end.
+static inline void timer_pause(timer *t) {
+    clock_gettime(TIMER_CLOCK, &t->end);
+    t->accum_ns += timespec_diff_ns(&t->start, &t->end);
+}
+
+static inline void timer_resume(timer *t) {
     clock_gettime(TIMER_CLOCK, &t->start);
 }
 
@@ -32,8 +50,7 @@ static inline void timer_end(timer *t) {
 // Subtract as integers before converting. The clock counts from boot, so going
 // through double first would subtract two ~1e12 values to recover a small delta.
 static inline int64_t timer_elapsed_raw_ns(timer *t) {
-    return (int64_t)(t->end.tv_sec - t->start.tv_sec) * 1000000000 +
-           (int64_t)(t->end.tv_nsec - t->start.tv_nsec);
+    return t->accum_ns + timespec_diff_ns(&t->start, &t->end);
 }
 
 static inline double timer_elapsed_ms(timer *t) {
