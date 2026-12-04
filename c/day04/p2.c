@@ -55,8 +55,8 @@ b32 validate_prog_len(s8 barcode, i64 prog_len, arena scratch){
 }
 
 int main(int argc, char **argv) {
-    arena perm = arena_create(1024L *  400);
-    arena scratch = arena_create(1024L *  40);
+    arena perm = arena_create(1024L *  160);
+    arena scratch = arena_create(1024L *  48);
     s8 input = read_input(argc, argv, &perm);
     timer t; 
     timer_start(&t);
