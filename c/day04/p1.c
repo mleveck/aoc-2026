@@ -79,8 +79,6 @@ int main(int argc, char **argv) {
     }
     printf("Answer: %lld\n", prog_size_sum);
 
-
-
     timer_end(&t);
     timer_print(&t, "computer_time", "ms");
     return 0;
