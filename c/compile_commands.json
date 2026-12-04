@@ -10,5 +10,17 @@
     "command": "gcc -std=c99 -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
     "file": "p1.c"
   }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day01",
+    "command": "gcc -std=c99 -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day02",
+    "command": "gcc -std=c99 -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
+    "file": "p1.c"
+  }
 
 ]

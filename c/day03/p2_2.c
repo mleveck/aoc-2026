@@ -62,7 +62,7 @@ static int lr_cmp(const void *p1_ptr, const void *p2_ptr) {
 static inline b32 is_tree(s8list grid, size r, size c) {
     size nrows = grid.len, ncols = grid.data[0].len;
     if (r < 0 || r >= nrows) return 0;
-    if (c < 0 || r >= ncols) return 0;
+    if (c < 0 || c >= ncols) return 0;
     return '#' == grid.data[r].data[c];
 }
 
@@ -76,8 +76,9 @@ i64 check_combos(point_list trees, s8list grid, point_ll col_trees) {
             for (size k = 0; k < col.len; k++) {
                 point tree2 = col.data[k];
                 i64 dr = tree2.r - tree1.r, dc = tree2.c - tree1.c;
+                if (dr < 0) continue; // count each square once: dr >= 0, dc > 0
                 i64 r3 = tree1.r + dc;
-                i64 c3 = tree1.r - dr;
+                i64 c3 = tree1.c - dr;
                 i64 r4 = tree2.r + dc;
                 i64 c4 = tree2.c - dr;
                 if (is_tree(grid, r3, c3) && is_tree(grid, r4, c4)) nsquares++;
@@ -102,13 +103,12 @@ point_list get_trees(s8list grid, arena *perm) {
 
 point_ll get_col_trees(point_list trees, size nrows, size ncols, arena *perm) {
     point_ll col_list = new_point_ll(ncols, 0, perm);
-    for (size i = 0; i < nrows; i++) {
+    for (size i = 0; i < ncols; i++) {
         append_point_list(&col_list, new_point_list(nrows, 0, perm));
     }
     for (size i = 0; i < trees.len; i++){
         point tree = trees.data[i];
-        point_list col = col_list.data[tree.c];
-        append_point(&col, tree);
+        append_point(&col_list.data[tree.c], tree);
     }
     return col_list;
 }

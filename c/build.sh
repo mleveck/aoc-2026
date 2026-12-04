@@ -13,7 +13,7 @@ REPO_ROOT="$SCRIPT_DIR"
 
 # Compiler settings
 CC="${CC:-gcc}"
-CFLAGS="-std=c99 -Wall -I$REPO_ROOT -g -O3"
+CFLAGS="-std=c99 -D_DEFAULT_SOURCE -Wall -I$REPO_ROOT -g -O3"
 
 # Update compile_commands.json
 update_compile_db() {
