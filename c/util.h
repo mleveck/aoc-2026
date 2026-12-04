@@ -199,6 +199,10 @@ static inline s8 new_s8(size cap, size len, arena *a) {
     return str;
 }
 
+static inline void append_u8(s8 *s, u8 c) {
+    s->data[s->len++] = c;
+}
+
 static inline s8 dup_s8(s8 src, arena *a) {
     s8 dst = new_s8(src.len, src.len, a);
     if (src.len > 0) memcpy(dst.data, src.data, dst.len*sizeof(u8));
