@@ -1,6 +1,8 @@
 #include "../util.h"
 #include "../timing.h"
-// solution that is like Jonathan/Claude's but fewer allocations
+
+// solution that is like Jonathan's
+// day03 % ../benchmark.sh ./p2_2 input.txt --warmup 20 --runs 200
 // Benchmarking: ./p2_2 input.txt
 // Warmup: 20 runs, Benchmark: 200 runs
 //
@@ -8,11 +10,11 @@
 // ========
 //
 // computer_time:  (200 runs)
-//   Min:       89.875 us
-//   Median:    95.604 us
-//   Mean:      98.372 us  +/- 8.650
-//   p95:      110.959 us
-//   Max:      173.041 us
+//   Min:      103.417 us
+//   Median:   114.084 us
+//   Mean:     116.378 us  +/- 12.359
+//   p95:      127.416 us
+//   Max:      226.625 us
 
 typedef struct {
     i64 r; 
@@ -112,12 +114,13 @@ point_ll get_col_trees(point_list trees, size nrows, size ncols, arena *perm) {
 }
 
 int main(int argc, char **argv) {
-    arena perm = arena_create(1024L * 1024L * 4);
-    s8 input = read_input(argc, argv, &perm);
-    s8list  lines = get_lines(input, &perm);
-
     timer t; 
     timer_start(&t);
+    arena perm = arena_create(1024L * 1024L * 4);
+    timer_pause(&t);
+    s8 input = read_input(argc, argv, &perm);
+    timer_resume(&t);
+    s8list  lines = get_lines(input, &perm);
 
     size nrows = lines.len, ncols = lines.data[0].len;
     point_list trees = get_trees(lines, &perm);
