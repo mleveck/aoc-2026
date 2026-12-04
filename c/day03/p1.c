@@ -41,7 +41,7 @@ int main(int argc, char **argv) {
     i64 nsquares = count_squares(lines);
 
     timer_end(&t);
-    timer_print(&t, "computer_time", "ns");
+    timer_print(&t, "computer_time", "us");
     printf("Number of squares: %lld\n", nsquares);
     return 0;
 }
