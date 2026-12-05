@@ -143,8 +143,8 @@ void dfs(i64 reg_val, blist buttons, i64list *results) {
 }
 
 int main(int argc, char **argv) {
-    arena perm = arena_create(1024L * 320);
-    arena scratch = arena_create(1024L * 16);
+    arena perm = arena_create(1024L * 160);
+    arena scratch = arena_create(1024L * 4);
     s8 input = read_input(argc, argv, &perm);
     s8 src = get_lines(input, &perm).data[0];
     timer t;
