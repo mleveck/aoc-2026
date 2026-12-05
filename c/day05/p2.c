@@ -3,11 +3,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-typedef i64(bfunc)(i64, i64list);
+typedef i64(bfunc)(i64, i64[2]);
 
 typedef struct {
     bfunc *f;
-    i64list params;
+    i64 params[2];
 } button;
 
 typedef struct {
@@ -24,38 +24,32 @@ static inline blist new_blist(size cap, size len, arena *a) {
 
 static inline void append_b(blist *l, button b) { l->data[l->len++] = b; }
 
-i64 bksp(i64 reg_val, i64list params) {
-    assert(0 == params.len);
+i64 bksp(i64 reg_val, i64 params[2]) {
     return reg_val / 10;
 }
 
-i64 oct(i64 reg_val, i64list params) {
-    assert(0 == params.len);
+i64 oct(i64 reg_val, i64 params[2]) {
     char oct_buf[22] = {0};
     snprintf(oct_buf, sizeof(oct_buf), "%llo", reg_val);
     i64 res = atoll(oct_buf);
     return res;
 }
 
-i64 app(i64 reg_val, i64list params) {
-    assert(1 == params.len);
-    return reg_val * 10 + params.data[0];
+i64 app(i64 reg_val, i64 params[2]) {
+    return reg_val * 10 + params[0];
 }
 
-i64 divide(i64 reg_val, i64list params) {
-    assert(1 == params.len);
-    return reg_val / params.data[0];
+i64 divide(i64 reg_val, i64 params[2]) {
+    return reg_val / params[0];
 }
 
-i64 mult(i64 reg_val, i64list params) {
-    assert(1 == params.len);
-    return reg_val * params.data[0];
+i64 mult(i64 reg_val, i64 params[2]) {
+    return reg_val * params[0];
 }
 
-i64 replace(i64 reg_val, i64list params) {
-    assert(2 == params.len);
-    i64 target = params.data[0];
-    i64 replacement = params.data[1];
+i64 replace(i64 reg_val, i64 params[2]) {
+    i64 target = params[0];
+    i64 replacement = params[1];
     i64 coeff = 1;
     i64 res = 0;
     if (target == reg_val){
@@ -89,34 +83,30 @@ button compile_btok(s8 btok, arena *perm, arena scratch) {
     }
     if (1 == btok.len) {
         b.f = app;
-        b.params = new_i64list(1, 1, perm);
-        b.params.data[0] = to_long(btok, scratch);
+        b.params[0] = to_long(btok, scratch);
         return b;
     }
     if ('/' == btok.data[0]) {
         b.f = divide;
-        b.params = new_i64list(1, 1, perm);
-        b.params.data[0] = to_long(slice(btok, 1, btok.len), scratch);
+        b.params[0] = to_long(slice(btok, 1, btok.len), scratch);
         return b;
     }
     if ('*' == btok.data[0]) {
         b.f = mult;
-        b.params = new_i64list(1, 1, perm);
-        b.params.data[0] = to_long(slice(btok, 1, btok.len), scratch);
+        b.params[0] = to_long(slice(btok, 1, btok.len), scratch);
         return b;
     }
     // We assume we're at A->B
     b.f = replace;
-    b.params = new_i64list(2, 2, perm);
-    b.params.data[0] = to_long(slice(btok, 0, 1), scratch);
-    b.params.data[1] = to_long(slice(btok, btok.len - 1, btok.len), scratch);
+    b.params[0] = to_long(slice(btok, 0, 1), scratch);
+    b.params[1] = to_long(slice(btok, btok.len - 1, btok.len), scratch);
 
     return b;
 }
 
 blist parse_src(s8 src, arena *perm, arena scratch) {
-    blist bl = new_blist(10, 0, perm);
     s8list btoks = splitws(src, &scratch);
+    blist bl = new_blist(btoks.len, 0, perm);
     for (size i = 0; i < btoks.len; i++) {
         s8 *btok = &btoks.data[i];
         btok->data++;              // strip [
@@ -130,15 +120,15 @@ blist parse_src(s8 src, arena *perm, arena scratch) {
     return bl;
 }
 
-void dfs(i64 reg_val, blist buttons, i64list *results) {
-    if (results->data[reg_val])
+void dfs(i64 reg_val, const blist buttons, i64list *res_map) {
+    if (res_map->data[reg_val])
         return;
-    results->data[reg_val] = 1;
+    res_map->data[reg_val] = 1;
     for (size i = 0; i < buttons.len; i++) {
         button b = buttons.data[i];
         i64 res = eval_button(b, reg_val);
         if (res < 10000 && res >=0) // >= 0 check in case I accidentally overflow the i64 in oct
-            dfs(res, buttons, results);
+            dfs(res, buttons, res_map);
     }
 }
 
@@ -151,13 +141,13 @@ int main(int argc, char **argv) {
     timer_start(&t);
 
     blist buttons = parse_src(src, &perm, scratch);
-    i64list results = new_i64list(10000, 10000, &perm);
+    i64list res_map = new_i64list(10000, 10000, &perm);
 
-    dfs(0, buttons, &results);
+    dfs(0, buttons, &res_map);
 
     i64 res_sum = 0;
-    for (size i = 0; i < results.len; i++) {
-        if (results.data[i])
+    for (size i = 0; i < res_map.len; i++) {
+        if (res_map.data[i])
             res_sum += i;
     }
     printf("Answer: %lld\n", res_sum);
