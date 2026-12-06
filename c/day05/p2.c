@@ -52,9 +52,8 @@ i64 replace(i64 reg_val, i64 params[2]) {
     i64 replacement = params[1];
     i64 coeff = 1;
     i64 res = 0;
-    if (target == reg_val){
-        res = replacement;
-        return res;
+    if (target == reg_val) {
+        return replacement;
     }
     while (reg_val) {
         i64 lsd = reg_val % 10;

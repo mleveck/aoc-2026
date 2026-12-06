@@ -27,13 +27,14 @@ static i64 calc_dist(i64list counts, i64 num_inst) {
 
 int main(int argc, char **argv) {
     timer t;
-    timer_start(&t);
+//    timer_start(&t);
     arena perm = arena_create(1024L * 4);
-    timer_pause(&t); // exclude file IO
+//    timer_pause(&t); // exclude file IO
     s8 prog = read_input(argc, argv, &perm);
-    timer_resume(&t);
+//   timer_resume(&t);
     prog.len--; // chop \n
     i64list counts = make_counts(prog, &perm);
+    timer_start(&t);
     i64 dist = calc_dist(counts, prog.len);
     timer_end(&t);
     printf("Distance traveled: %lld\n", dist);
