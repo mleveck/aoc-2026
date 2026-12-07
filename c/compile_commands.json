@@ -7,68 +7,110 @@
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day01",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day01",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
     "file": "p2.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1_2.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1_2.c",
     "file": "p1_2.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2_2.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
     "file": "p2_2.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
     "file": "p2.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2_orig.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_orig.c",
     "file": "p2_orig.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day03",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day03",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2_2.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
     "file": "p2_2.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day03",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p2.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
     "file": "p2.c"
   }
 ,
   {
     "directory": "/home/mleveck/src/aoc-2026/c/day04",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c p1.c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day04",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day05",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day05",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
+    "file": "p2_2.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day05",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day06",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day06",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -DDEBUG -I/usr/include/z3 -lz3 -lm -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/home/mleveck/src/aoc-2026/c/day06",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_legacy.c",
+    "file": "p2_legacy.c"
   }
 
 ]

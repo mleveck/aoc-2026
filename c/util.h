@@ -247,6 +247,13 @@ static inline b32 in_s8l(s8list sl, s8 key) {
     }
     return 0;
 }
+static inline b32 in_i64list(i64list l, i64 key) {
+    for (size i = 0; i < l.len; i++) {
+        i64 el = l.data[i];
+        if (el == key) return 1;
+    }
+    return 0;
+}
 
 static inline size idx_of_s8l(s8list sl, s8 key) {
     for (size i = 0; i < sl.len; i++) {
@@ -590,7 +597,7 @@ static inline s8 popleft (queue* q) {
 }
 
 static inline void pushq(queue* q, s8 el) {
-    assert (q->len < q->cap);
+    assert (q->len <= q->cap);
     q->len++;
     q->data[q->tail % q->cap] = el;
     q->tail++;

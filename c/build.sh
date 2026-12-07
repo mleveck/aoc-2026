@@ -15,6 +15,23 @@ REPO_ROOT="$SCRIPT_DIR"
 CC="${CC:-gcc}"
 CFLAGS="-std=c99 -D_DEFAULT_SOURCE -Wall -I$REPO_ROOT -g -O3"
 
+# Per-file extra flags: extra_flags <day_name> <part>
+# Echoes flags needed to compile/link that file (also used in compile_commands.json).
+extra_flags() {
+    local day="$1" part="$2"
+    case "$day/$part" in
+        day06/p2) echo "$(pkg-config --cflags --libs z3) -lm" ;;
+    esac
+}
+
+# Extra flags only for compile_commands.json (editor/clangd view)
+extra_compdb_flags() {
+    local day="$1" part="$2"
+    case "$day/$part" in
+        day06/p2) echo "-DDEBUG" ;;
+    esac
+}
+
 # Update compile_commands.json
 update_compile_db() {
     local compdb="$REPO_ROOT/compile_commands.json"
@@ -47,6 +64,7 @@ EOF
 
         local dir="$(dirname "$src")"
         local file="$(basename "$src")"
+        local extra="$(extra_compdb_flags "$(basename "$dir")" "${file%.c}") $(extra_flags "$(basename "$dir")" "${file%.c}")"
 
         # Add comma before all entries except first
         if [ "$first" = true ]; then
@@ -59,7 +77,7 @@ EOF
         cat >> "$temp_compdb" << EOF
   {
     "directory": "$dir",
-    "command": "$CC $CFLAGS -c $file",
+    "command": "$CC $CFLAGS $extra -c $file",
     "file": "$file"
   }
 EOF
@@ -125,6 +143,7 @@ if [ "$PART_ARG" = "all" ]; then
             fi
         fi
 
+        LDFLAGS="$LDFLAGS $(extra_flags "$day_name" "$part")"
         if $CC $CFLAGS -o "$part" "${part}.c" $LDFLAGS 2>&1; then
             echo "  ✓ $day_name/$part"
             SUCCEEDED+=("$day_name/$part")
@@ -212,6 +231,7 @@ if [[ "$(basename "$DAY_DIR")" == "day10" && "$PART" == "p2" ]]; then
     fi
 fi
 
+LDFLAGS="$LDFLAGS $(extra_flags "$(basename "$DAY_DIR")" "$PART")"
 $CC $CFLAGS -o "$PART" "${PART}.c" $LDFLAGS
 
 if [ $? -ne 0 ]; then
