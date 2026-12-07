@@ -127,22 +127,14 @@ int main(int argc, char **argv) {
     timer_start(&t);
 
     i64ll conn_map = parse_input(lines, &perm, scratch);
+    i64list corner_ids = new_i64list(4, 0, &perm);
+    for (int i = 0; i < conn_map.len; i++) {
+        if (2 == conn_map.data[i].len) {
+            append_i64(&corner_ids, i);
+        }
+    }
     s8 seen = new_s8(conn_map.len, conn_map.len, &perm);
     lsqueue q = new_lsqueue(1000, &perm);
-    i64 src_id_dist_map[4] = {0};
-    for (size source_id = 1; source_id < 4; source_id++) {
-        seen_reset(&seen);
-        lsqueue_reset(&q);
-        lsearch_pair init_pair = {.depth = 0, .id = source_id};
-        lspushq(&q, init_pair);
-        i64 min_dist = find_min_dist(conn_map, q, TARGET_LIGHT_ID, seen);
-        src_id_dist_map[source_id] = min_dist;
-    }
-
-    for (i64 source_id = 1; source_id < 4; source_id++) {
-        printf("Manhattan distance from %lld to %lld = %lld\n", source_id,
-               (i64)TARGET_LIGHT_ID, src_id_dist_map[source_id]);
-    }
 
     Z3_config cfg = Z3_mk_config();
     Z3_context ctx = Z3_mk_context(cfg);
@@ -151,67 +143,59 @@ int main(int argc, char **argv) {
     Z3_solver_inc_ref(ctx, s);
 
     Z3_sort int_sort = Z3_mk_int_sort(ctx);
-    Z3_ast *xvars = calloc(conn_map.len, sizeof(Z3_ast));
-    Z3_ast *yvars = calloc(conn_map.len, sizeof(Z3_ast));
-    for (size i = 0; i < conn_map.len; i++) {
-        if (conn_map.data[i].len > 0 && i != 1 && i != 2 && i != 3) {
-            Z3_symbol light_id_x_sym = Z3_mk_int_symbol(ctx, (int)i);
-            Z3_symbol light_id_y_sym =
-                Z3_mk_int_symbol(ctx, (int)i + (int)conn_map.len);
-            xvars[i] = Z3_mk_const(ctx, light_id_x_sym, int_sort);
-            yvars[i] = Z3_mk_const(ctx, light_id_y_sym, int_sort);
+    Z3_ast *xvars = calloc(8, sizeof(Z3_ast));
+    Z3_ast *yvars = calloc(8, sizeof(Z3_ast));
+
+    xvars[0] = Z3_mk_int(ctx, ID1X, int_sort);
+    yvars[0] = Z3_mk_int(ctx, ID1Y, int_sort);
+    xvars[1] = Z3_mk_int(ctx, ID2X, int_sort);
+    yvars[1] = Z3_mk_int(ctx, ID2Y, int_sort);
+    xvars[2] = Z3_mk_int(ctx, ID3X, int_sort);
+    yvars[2] = Z3_mk_int(ctx, ID3Y, int_sort);
+
+    for (size i = 0; i < corner_ids.len; i++) {
+        Z3_symbol corner_id_x_sym = Z3_mk_int_symbol(ctx, (int)i);
+        Z3_symbol corner_id_y_sym = Z3_mk_int_symbol(ctx, (int)i+9);
+        xvars[i + 3] = Z3_mk_const(ctx, corner_id_x_sym, int_sort);
+        yvars[i + 3] = Z3_mk_const(ctx, corner_id_y_sym, int_sort);
+    }
+    Z3_symbol targ_id_x_sym = Z3_mk_int_symbol(ctx, 1000);
+    Z3_symbol targ_id_y_sym = Z3_mk_int_symbol(ctx, 2000);
+    xvars[7] = Z3_mk_const(ctx, targ_id_x_sym, int_sort);
+    yvars[7] = Z3_mk_const(ctx, targ_id_y_sym, int_sort);
+
+    int light_ids[8] = {1, 2, 3};
+    for (int i = 3; i < 7; i++) {
+        light_ids[i] = corner_ids.data[i - 3];
+    }
+    light_ids[7] = TARGET_LIGHT_ID;
+
+    for (size i = 0; i < 7; i++) {
+        int src_id = light_ids[i];
+        Z3_ast src_x = xvars[i];
+        Z3_ast src_y = yvars[i];
+        for (size j = i + 1; j < 8; j++) {
+            i64 targ_id = light_ids[j];
+            seen_reset(&seen);
+            lsqueue_reset(&q);
+            lsearch_pair init_pair = {.depth = 0, .id = src_id};
+            lspushq(&q, init_pair);
+            i64 min_dist = find_min_dist(conn_map, q, targ_id, seen);
+            Z3_ast dist = Z3_mk_int(ctx, min_dist, int_sort);
+            Z3_ast targ_x = xvars[j];
+            Z3_ast targ_y = yvars[j];
+
+            Z3_ast xs[2] = {targ_x, src_x};
+            Z3_ast ys[2] = {targ_y, src_y};
+            Z3_ast dx = Z3_mk_sub(ctx, 2, xs);
+            Z3_ast dy = Z3_mk_sub(ctx, 2, ys);
+            Z3_ast abs_dx = Z3_mk_abs(ctx, dx);
+            Z3_ast abs_dy = Z3_mk_abs(ctx, dy);
+            Z3_ast abs_diffs[2] = {abs_dx, abs_dy};
+            Z3_ast sum_abs_dx_dy = Z3_mk_add(ctx, 2, abs_diffs);
+            Z3_solver_assert(ctx, s, Z3_mk_eq(ctx, sum_abs_dx_dy, dist));
         }
     }
-
-    xvars[1] = Z3_mk_int(ctx, ID1X, int_sort);
-    yvars[1] = Z3_mk_int(ctx, ID1Y, int_sort);
-    xvars[2] = Z3_mk_int(ctx, ID2X, int_sort);
-    yvars[2] = Z3_mk_int(ctx, ID2Y, int_sort);
-    xvars[3] = Z3_mk_int(ctx, ID3X, int_sort);
-    yvars[3] = Z3_mk_int(ctx, ID3Y, int_sort);
-
-    i64 MAX_CONSTRAINTS = 5000;
-    i64 nlight_dist_constraints = 0;
-    for (size i = 0; i < conn_map.len - 1; i++) {
-        i64list neighbors = conn_map.data[i];
-        if (neighbors.len > 0) {
-            Z3_ast src_x = xvars[i];
-            Z3_ast src_y = yvars[i];
-            for (size j = i + 1; j < conn_map.len; j++) {
-                if (!conn_map.data[j].len)
-                    continue;
-                i64 targid = j;
-                // hopefully find slightly more interesting constraints?
-                if (in_i64list(neighbors, targid))
-                    continue;
-                nlight_dist_constraints++;
-                seen_reset(&seen);
-                lsqueue_reset(&q);
-                lsearch_pair init_pair = {.depth = 0, .id = i};
-                lspushq(&q, init_pair);
-                i64 min_dist = find_min_dist(conn_map, q, targid, seen);
-                Z3_ast dist = Z3_mk_int(ctx, min_dist, int_sort);
-                Z3_ast targ_x = xvars[targid];
-                Z3_ast targ_y = yvars[targid];
-
-                Z3_ast xs[2] = {targ_x, src_x};
-                Z3_ast ys[2] = {targ_y, src_y};
-                Z3_ast dx = Z3_mk_sub(ctx, 2, xs);
-                Z3_ast dy = Z3_mk_sub(ctx, 2, ys);
-                Z3_ast abs_dx = Z3_mk_abs(ctx, dx);
-                Z3_ast abs_dy = Z3_mk_abs(ctx, dy);
-                Z3_ast abs_diffs[2] = {abs_dx, abs_dy};
-                Z3_ast sum_abs_dx_dy = Z3_mk_add(ctx, 2, abs_diffs);
-                Z3_solver_assert(ctx, s, Z3_mk_eq(ctx, sum_abs_dx_dy, dist));
-                if (nlight_dist_constraints >= MAX_CONSTRAINTS)
-                    break;
-            }
-            if (nlight_dist_constraints >= MAX_CONSTRAINTS)
-                break;
-        }
-    }
-
-    printf("nlight_dist_constraints= %lld\n", nlight_dist_constraints);
 
     while (Z3_solver_check(ctx, s) == Z3_L_TRUE) {
         Z3_model m = Z3_solver_get_model(ctx, s);
@@ -219,19 +203,19 @@ int main(int argc, char **argv) {
 
         Z3_ast targ_x_val;
         Z3_ast targ_y_val;
-        if (Z3_model_eval(ctx, m, xvars[TARGET_LIGHT_ID], true, &targ_x_val)) {
+        if (Z3_model_eval(ctx, m, xvars[7], true, &targ_x_val)) {
             int targ_x_result;
             Z3_get_numeral_int(ctx, targ_x_val, &targ_x_result);
             printf("Solution: targ_x = %d\n", targ_x_result);
         }
-        if (Z3_model_eval(ctx, m, yvars[TARGET_LIGHT_ID], true, &targ_y_val)) {
+        if (Z3_model_eval(ctx, m, yvars[7], true, &targ_y_val)) {
             int targ_y_result;
             Z3_get_numeral_int(ctx, targ_y_val, &targ_y_result);
             printf("Solution: targ_y = %d\n", targ_y_result);
         }
         Z3_ast neq[2] = {
-            Z3_mk_not(ctx, Z3_mk_eq(ctx, xvars[TARGET_LIGHT_ID], targ_x_val)),
-            Z3_mk_not(ctx, Z3_mk_eq(ctx, yvars[TARGET_LIGHT_ID], targ_y_val))};
+            Z3_mk_not(ctx, Z3_mk_eq(ctx, xvars[7], targ_x_val)),
+            Z3_mk_not(ctx, Z3_mk_eq(ctx, yvars[7], targ_y_val))};
         Z3_solver_assert(ctx, s, Z3_mk_or(ctx, 2, neq));
 
         Z3_model_dec_ref(ctx, m);

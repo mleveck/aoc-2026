@@ -20,7 +20,7 @@ CFLAGS="-std=c99 -D_DEFAULT_SOURCE -Wall -I$REPO_ROOT -g -O3"
 extra_flags() {
     local day="$1" part="$2"
     case "$day/$part" in
-        day06/p2) echo "$(pkg-config --cflags --libs z3) -lm" ;;
+        day06/p2|day06/p2_2) echo "$(pkg-config --cflags --libs z3) -lm" ;;
     esac
 }
 
@@ -28,7 +28,7 @@ extra_flags() {
 extra_compdb_flags() {
     local day="$1" part="$2"
     case "$day/$part" in
-        day06/p2) echo "-DDEBUG" ;;
+        day06/p2|day06/p2_2) echo "-DDEBUG" ;;
     esac
 }
 
@@ -190,8 +190,8 @@ else
 fi
 
 # Validate part
-if [[ "$PART" != "p1" && "$PART" != "p2" ]]; then
-    echo "Error: Part must be 'p1' or 'p2', got: $PART"
+if [[ ! "$PART" =~ ^p[12](_[A-Za-z0-9]+)?$ ]]; then
+    echo "Error: Part must be 'p1', 'p2' or a variant like 'p2_2', got: $PART"
     exit 1
 fi
 
