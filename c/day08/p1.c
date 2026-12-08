@@ -34,7 +34,7 @@ int main(int argc, char **argv) {
 
     s8 pw_stream = new_s8(1024, 0, &perm);
     extend_s8(&pw_stream, seed);
-    for(size step = 1, idx = 0; pw_stream.len <= pw_start + pw_len; step++, idx++){
+    for(size step = 1, idx = 0; pw_stream.len < (pw_start -1) + pw_len; step++, idx++){
         s8 substr = slice(pw_stream, idx, idx + step);
         for (size j = substr.len - 1; j >= 0; j--) {
             u8 c = substr.data[j];
