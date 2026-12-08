@@ -28,6 +28,7 @@ int main(int argc, char **argv) {
     s8list lines = get_lines(input, &perm);
     timer t;
     timer_start(&t);
+
     s8 seed = get_seed(lines.data[0], scratch);
     i64 pw_start = get_start(lines.data[1], scratch);
     i64 pw_len = get_pw_len(lines.data[2], scratch);
@@ -42,7 +43,6 @@ int main(int argc, char **argv) {
         }
     }
     printf("Password is %.*s\n", (int)pw_len, pw_stream.data + (pw_start - 1));
-
 
     timer_end(&t);
     timer_print(&t, "computer_time", "ms");
