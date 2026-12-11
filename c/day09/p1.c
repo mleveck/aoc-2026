@@ -41,17 +41,17 @@ u8 gget(const s8list grid, size r, size c) {
 }
 
 u8 must_place(const s8list grid, size r, size c) {
-    u8 mc_bitmap = 0;
-    u8 cc_bitmap = 0;
+    u8 must_connect_bitmap = 0;
+    u8 cant_connect_bitmap = 0;
 
     for (size di = 0; di < sizeof(DIRS) / sizeof(DIRS[0]); di++) {
         point d = DIRS[di];
         u8 neighbor = gget(grid, r + d.r, c + d.c);
         if (s8in(MUST_CONNECT[di], neighbor)) {
-            mc_bitmap |= 1 << di;
+            must_connect_bitmap |= 1 << di;
         }
     }
-    switch (mc_bitmap) {
+    switch (must_connect_bitmap) {
     case 5:
         return '|';
     case 9:
@@ -70,22 +70,22 @@ u8 must_place(const s8list grid, size r, size c) {
         point d = DIRS[di];
         u8 neighbor = gget(grid, r + d.r, c + d.c);
         if (s8in(CANT_CONNECT[di], neighbor)) {
-            cc_bitmap |= 1 << di;
+            cant_connect_bitmap |= 1 << di;
         }
     }
 
-    switch (cc_bitmap) {
-    case 5: 
+    switch (cant_connect_bitmap) {
+    case 5:
         return '-';
-    case 9: 
+    case 9:
         return 'F';
-    case 10: 
+    case 10:
         return '|';
-    case 3: 
+    case 3:
         return '7';
-    case 6: 
+    case 6:
         return 'J';
-    case 12: 
+    case 12:
         return 'L';
     }
 
