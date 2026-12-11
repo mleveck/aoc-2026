@@ -51,6 +51,7 @@ u8 must_place(const s8list grid, size r, size c) {
             must_connect_bitmap |= 1 << di;
         }
     }
+
     switch (must_connect_bitmap) {
     case 5:
         return '|';
