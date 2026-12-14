@@ -18,12 +18,12 @@ const u8 PIPE_MASK[128] = {
     ['|'] = 0b00000001, ['-'] = 0b00000010, ['F'] = 0b00000100,
     ['J'] = 0b00001000, ['7'] = 0b00010000, ['L'] = 0b00100000,
     ['#'] = 0b01000000, ['.'] = 0b00111111};
-const u8 PIPE_TO_DIRS[7] = {UMASK & DMASK,
-                            RMASK &LMASK,
-                            RMASK &DMASK,
-                            LMASK &UMASK,
-                            LMASK &DMASK,
-                            UMASK &RMASK,
+const u8 PIPE_TO_DIRS[7] = {UMASK | DMASK,
+                            RMASK | LMASK,
+                            RMASK | DMASK,
+                            LMASK | UMASK,
+                            LMASK | DMASK,
+                            UMASK | RMASK,
                             0};
 u8 PIPE_DIR_MASK[4][7] = {0};
 
