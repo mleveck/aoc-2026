@@ -11,14 +11,6 @@
 #define DMASK 0b0100
 #define LMASK 0b1000
 
-void gprint(const s8list grid) {
-    for (size r = 0; r < grid.len; r++) {
-        s8 row = grid.data[r];
-        printf("%.*s\n", (int)row.len, row.data);
-    }
-    printf("\n");
-}
-
 typedef struct {
     u8 g[MAX_VARS];
     size nrow, ncol;
@@ -28,72 +20,22 @@ typedef struct {
     size r, c;
 } vec2;
 
-//                          UP      R       D       L
-const vec2 DIRS[4] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
-const u8 DIR_MASKS[4] = {0b0001, 0b0010, 0b0100, 0b1000};
-const u8 PIPES[NPIPES] = {'|', '-', 'F', 'J', '7', 'L', '#'};
-const size PIPE_IDX[128] = {['|'] = 0, ['-'] = 1, ['F'] = 2, ['J'] = 3,
-                            ['7'] = 4, ['L'] = 5, ['#'] = 6};
-const u8 PIPE_MASK[128] = {
+//                            UP        R       D       L
+static const vec2 DIRS[4] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+static const u8 DIR_MASKS[4] = {0b0001, 0b0010, 0b0100, 0b1000};
+static const u8 PIPES[NPIPES] = {'|', '-', 'F', 'J', '7', 'L', '#'};
+static const u8 PIPE_MASK[128] = {
     ['|'] = 0b00000001, ['-'] = 0b00000010, ['F'] = 0b00000100,
     ['J'] = 0b00001000, ['7'] = 0b00010000, ['L'] = 0b00100000,
     ['#'] = 0b01000000, ['.'] = 0b00111111};
-const u8 PIPE_TO_DIRS[7] = {UMASK | DMASK,
-                            RMASK | LMASK,
-                            RMASK | DMASK,
-                            LMASK | UMASK,
-                            LMASK | DMASK,
-                            UMASK | RMASK,
-                            0};
+static const u8 PIPE_TO_DIRS[7] = {UMASK | DMASK,
+                                   RMASK | LMASK,
+                                   RMASK | DMASK,
+                                   LMASK | UMASK,
+                                   LMASK | DMASK,
+                                   UMASK | RMASK,
+                                   0};
 u8 PIPE_DIR_MASK[4][7] = {0};
-
-static inline size glen(const grid *g) { return g->nrow * g->ncol; }
-
-static inline b32 valid_idx(const grid *g, size idx) {
-    return (idx >= 0 && idx < glen(g));
-}
-
-u8 gget(const grid *g, size idx) {
-    if (!valid_idx(g, idx)) {
-        return PIPE_MASK['#'];
-    }
-    return g->g[idx];
-}
-
-void gset(grid *g, size idx, u8 val) {
-    assert(valid_idx(g, idx) && "Tried to set invalid grid idx");
-    g->g[idx] = val;
-}
-
-void gset_coord(grid *g, size r, size c, u8 val) {
-    size idx = (r * g->ncol) + c;
-    gset(g, idx, val);
-}
-
-u8 gget_coord(const grid *g, size r, size c) {
-    size idx = (r * g->ncol) + c;
-    return gget(g, idx);
-}
-
-size ggo(const grid *g, size idx, size dir_idx) {
-    vec2 dir = DIRS[dir_idx];
-    size row = (idx / g->ncol) + dir.r;
-    size col = (idx % g->ncol) + dir.c;
-    if (col < 0)
-        return -1;
-    if (col >= g->ncol)
-        return -1;
-    if (row < 0)
-        return -1;
-    if (row >= g->nrow)
-        return -1;
-    size g_idx = (dir.r * g->ncol) + dir.c + idx;
-    return g_idx;
-}
-
-static inline b32 determined(u8 val) {
-    return (val && 1 == __builtin_popcount(val));
-}
 
 void init_pipe_dir_mask() {
     for (int di = 0; di < NDIRS; di++) {
@@ -113,6 +55,54 @@ void init_pipe_dir_mask() {
     }
 }
 
+static inline size glen(const grid *g) { return g->nrow * g->ncol; }
+
+static inline b32 valid_idx(const grid *g, size idx) {
+    return (idx >= 0 && idx < glen(g));
+}
+
+static inline u8 gget(const grid *g, size idx) {
+    if (!valid_idx(g, idx)) {
+        return PIPE_MASK['#'];
+    }
+    return g->g[idx];
+}
+
+static inline void gset(grid *g, size idx, u8 val) {
+    assert(valid_idx(g, idx) && "Tried to set invalid grid idx");
+    g->g[idx] = val;
+}
+
+static inline void gset_coord(grid *g, size r, size c, u8 val) {
+    size idx = (r * g->ncol) + c;
+    gset(g, idx, val);
+}
+
+static inline u8 gget_coord(const grid *g, size r, size c) {
+    size idx = (r * g->ncol) + c;
+    return gget(g, idx);
+}
+
+static inline size ggo(const grid *g, size idx, size dir_idx) {
+    vec2 dir = DIRS[dir_idx];
+    size row = (idx / g->ncol) + dir.r;
+    size col = (idx % g->ncol) + dir.c;
+    if (col < 0)
+        return -1;
+    if (col >= g->ncol)
+        return -1;
+    if (row < 0)
+        return -1;
+    if (row >= g->nrow)
+        return -1;
+    size g_idx = (dir.r * g->ncol) + dir.c + idx;
+    return g_idx;
+}
+
+static inline b32 determined(u8 val) {
+    return (val && 1 == __builtin_popcount(val));
+}
+
 void setup_grid(s8list char_grid, grid *g) {
     for (size r = 0; r < g->nrow; r++) {
         for (size c = 0; c < g->ncol; c++) {
@@ -120,6 +110,32 @@ void setup_grid(s8list char_grid, grid *g) {
             gset_coord(g, r, c, PIPE_MASK[pipe_char]);
         }
     }
+}
+
+s8list char_graph_from_graph(const grid *g, arena *perm) {
+    s8list charg = new_s8list(g->nrow, 0, perm);
+    for (size r = 0; r < g->nrow; r++) {
+        s8 row = new_s8(g->ncol, 0, perm);
+        for (size c = 0; c < g->ncol; c++) {
+            u8 pchar = '.';
+            u8 gval = gget_coord(g, r, c);
+            if (determined(gval)) {
+                i32 pipe_idx = __builtin_ctz(gval);
+                pchar = PIPES[pipe_idx];
+            }
+            append_u8(&row, pchar);
+        }
+        append_s8(&charg, row);
+    }
+    return charg;
+}
+
+void gprint(const s8list grid) {
+    for (size r = 0; r < grid.len; r++) {
+        s8 row = grid.data[r];
+        printf("%.*s\n", (int)row.len, row.data);
+    }
+    printf("\n");
 }
 
 b32 _cycle_helper(const grid *g, size idx, size from_dir_idx, size nsteps,
@@ -134,12 +150,12 @@ b32 _cycle_helper(const grid *g, size idx, size from_dir_idx, size nsteps,
         return 1;
     }
     seen->data[idx] = 1;
-    u8 dom = gget(g, idx);
-    i32 dom_size = __builtin_popcount(dom);
+    u8 domain = gget(g, idx);
+    i32 dom_size = __builtin_popcount(domain);
     assert(0 < dom_size);
     if (dom_size > 1)
         return 1; // we hit an unassigned node
-    size pipe_idx = __builtin_ctz(dom);
+    size pipe_idx = __builtin_ctz(domain);
     u8 dmasks = PIPE_TO_DIRS[pipe_idx];
     u8 next_dmask = dmasks & (~(1U << from_dir_idx) & 0b1111);
     i32 next_dir_idx = __builtin_ctz(next_dmask);
@@ -234,22 +250,43 @@ void propagate_initial_state(grid *g, size n_possible_conns, arena scratch) {
     }
 }
 
-s8list charg_from_g(const grid *g, arena *perm) {
-    s8list charg = new_s8list(g->nrow, 0, perm);
-    for (size r = 0; r < g->nrow; r++) {
-        s8 row = new_s8(g->ncol, 0, perm);
-        for (size c = 0; c < g->ncol; c++) {
-            u8 pchar = '.';
-            u8 gval = gget_coord(g, r, c);
-            if (determined(gval)) {
-                i32 pipe_idx = __builtin_ctz(gval);
-                pchar = PIPES[pipe_idx];
+b32 solve(grid *g, size n_possible_conns, arena scratch) {
+    size best_var_idx = -1;
+    i32 min_choices = NPIPES;
+    for (size i = 0; i < glen(g); i++) {
+        u8 dom = gget(g, i);
+        if (!determined(dom)) {
+            i32 choices = __builtin_popcount(dom);
+            if (choices < min_choices) {
+                best_var_idx = i;
+                min_choices = choices;
             }
-            append_u8(&row, pchar);
+            if (min_choices == 2)
+                break;
         }
-        append_s8(&charg, row);
     }
-    return charg;
+
+    if (-1 == best_var_idx) {
+        return 1;
+    }
+
+    u8 domain = gget(g, best_var_idx);
+    grid *next = new (&scratch, grid, 1);
+    while (domain) {
+        i32 pipe_idx = __builtin_ctz(domain);
+        domain &= domain - 1;
+        *next = *g;
+        gset(next, best_var_idx, 1U << pipe_idx);
+        if (!validate_cycle(next, best_var_idx, n_possible_conns, scratch)) {
+            return 0;
+        }
+        if (propagate(next, best_var_idx, n_possible_conns, scratch) &&
+            solve(next, n_possible_conns, scratch)) {
+            *g = *next;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 i64 calc_cost(const s8list grid) {
@@ -284,51 +321,9 @@ i64 calc_cost(const s8list grid) {
     return cost;
 }
 
-b32 solve(grid *g, size n_possible_conns, size depth, arena scratch) {
-    size best_var_idx = -1;
-    i32 min_choices = 8;
-    for (size i = 0; i < glen(g); i++) {
-        u8 dom = gget(g, i);
-        if (!determined(dom)) {
-            i32 choices = __builtin_popcount(dom);
-            if (choices < min_choices) {
-                best_var_idx = i;
-                min_choices = choices;
-            }
-            if (min_choices == 2)
-                break;
-        }
-    }
-    if (-1 == best_var_idx) {
-        printf("got here\n");
-        size start_idx = 0;
-        while (PIPE_MASK['#'] == gget(g, start_idx)) {
-            start_idx++;
-        }
-        return validate_cycle(g, start_idx, n_possible_conns, scratch);
-    }
-    u8 dom = gget(g, best_var_idx);
-    grid *next = new (&scratch, grid, 1);
-    while (dom) {
-        i32 pipe_idx = __builtin_ctz(dom);
-        dom &= dom - 1;
-        *next = *g;
-        gset(next, best_var_idx, 1U << pipe_idx);
-        if (prune(next, gget(next, best_var_idx)) &&
-            propagate(next, best_var_idx, n_possible_conns, scratch) &&
-            validate_cycle(next, best_var_idx, n_possible_conns, scratch) &&
-            solve(next, n_possible_conns, depth + 1, scratch)) {
-            *g = *next;
-            return 1;
-        }
-    }
-    // printf("Reached depth %zu\n", depth);
-    return 0;
-}
-
 int main(int argc, char **argv) {
     arena perm = arena_create(1024L * 128);
-    arena scratch = arena_create(1024L * 1024L * 256);
+    arena scratch = arena_create(1024L * 1024L * 32);
     timer t;
     s8 input = read_input(argc, argv, &perm);
     s8list char_grid = get_lines(input, &perm);
@@ -346,16 +341,16 @@ int main(int argc, char **argv) {
     }
     size n_possible_conns = glen(&g) - brick_count;
     propagate_initial_state(&g, n_possible_conns, scratch);
-    s8list new_char_grid = charg_from_g(&g, &perm);
+    s8list new_char_grid = char_graph_from_graph(&g, &perm);
     timer_end(&t);
     gprint(new_char_grid);
-    printf("Cost is: %lld\n", calc_cost(new_char_grid));
+    printf("Initial cost is: %lld\n", calc_cost(new_char_grid));
 
-    b32 solved = solve(&g, n_possible_conns, 0, scratch);
-    s8list final_char_grid = charg_from_g(&g, &perm);
+    b32 solved = solve(&g, n_possible_conns, scratch);
+    s8list final_char_grid = char_graph_from_graph(&g, &perm);
     gprint(final_char_grid);
-    printf("Final Cost is: %lld\n", calc_cost(final_char_grid));
     printf("Found a solution: %d\n", solved);
+    printf("Final Cost is: %lld\n", calc_cost(final_char_grid));
     timer_print(&t, "computer_time", "ms");
     return 0;
 }
