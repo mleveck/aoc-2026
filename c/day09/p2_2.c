@@ -47,8 +47,10 @@ const u8 PIPE_TO_DIRS[7] = {UMASK | DMASK,
                             0};
 u8 PIPE_DIR_MASK[4][7] = {0};
 
+static inline size glen(const grid *g) { return g->nrow * g->ncol; }
+
 static inline b32 valid_idx(const grid *g, size idx) {
-    return (idx >= 0 && idx < g->nrow * g->ncol);
+    return (idx >= 0 && idx < glen(g));
 }
 
 u8 gget(const grid *g, size idx) {
@@ -132,14 +134,10 @@ u8 prune(const grid *g, size idx) {
     return new_val;
 }
 
-void propagate(grid *g, size idx) {
+b32 propagate(grid *g, size idx) {
     size queue[MAX_VARS] = {0};
     b32 in_queue[MAX_VARS] = {0};
     size head = 0, tail = 0, count = 0;
-    // queue[tail] = idx;
-    // tail = (tail + 1) % MAX_VARS;
-    // in_queue[idx] = 1;
-    // count++;
     for (size di = 0; di < NDIRS; di++) {
         size nidx = ggo(g, idx, di);
         if (!valid_idx(g, nidx))
@@ -156,6 +154,8 @@ void propagate(grid *g, size idx) {
         in_queue[cidx] = 0;
         count--;
         u8 new_val = prune(g, cidx);
+        if (!new_val)
+            return 0;
         if (new_val != gget(g, cidx)) {
             gset(g, cidx, new_val);
             for (int di = 0; di < NDIRS; di++) {
@@ -171,6 +171,7 @@ void propagate(grid *g, size idx) {
             }
         }
     }
+    return 1;
 }
 
 static inline b32 determined(u8 val) {
@@ -179,9 +180,9 @@ static inline b32 determined(u8 val) {
 
 void propagate_initial_state(grid *g) {
     grid gcopy = *g;
-    for (size i = 0; i < g->nrow * g->ncol; i++) {
+    for (size i = 0; i < glen(g); i++) {
         u8 val = gget(&gcopy, i);
-        if(determined(val)){
+        if (determined(val)) {
             propagate(g, i);
         }
     }
@@ -237,8 +238,64 @@ i64 calc_cost(const s8list grid) {
     return cost;
 }
 
+b32 _cycle_helper(const grid *g, size idx, size to_dir_idx, size from_dir_idx,
+                  size nsteps, s8 *seen) {
+    u8 dom = gget(g, idx);
+    i32 dom_size = __builtin_popcount(dom);
+    assert(0 < dom_size);
+    if (dom_size > 1)
+        return 1; // we hit an unassigned node
+    return 1;
+}
+
+b32 validate_cycle(const grid *g, size idx, arena scratch) {
+    u8 dom = gget(g, idx);
+    i32 pipe_idx = __builtin_ctz(dom);
+    u8 dir_mask = PIPE_TO_DIRS[pipe_idx];
+    i32 dir_idx1 = __builtin_ctz(dir_mask);
+    dir_mask &= dir_mask - 1;
+    i32 dir_idx2 = __builtin_ctz(dir_mask);
+    s8 seen = new_s8(glen(g), glen(g), &scratch);
+    return (_cycle_helper(g, idx, dir_idx1, dir_idx2, 0, &seen) &&
+            _cycle_helper(g, idx, dir_idx2, dir_idx1, 0, &seen));
+}
+
+b32 solve(grid *g, arena scratch) {
+    size best_var_idx = -1;
+    i32 min_choices = 7;
+    for (size i = 0; i < glen(g); i++) {
+        u8 dom = gget(g, i);
+        if (!determined(dom)) {
+            i32 choices = __builtin_popcount(dom);
+            if (choices < min_choices) {
+                best_var_idx = i;
+                min_choices = choices;
+            }
+            if (min_choices == 2)
+                break;
+        }
+    }
+    if (-1 == best_var_idx) {
+        return 1;
+    }
+    u8 dom = gget(g, best_var_idx);
+    while (dom) {
+        i32 pipe_idx = __builtin_ctz(dom);
+        dom &= dom - 1;
+        grid *next = new (&scratch, grid, 1);
+        *next = *g;
+        gset(next, best_var_idx, 1U << pipe_idx);
+        if (propagate(next, best_var_idx) && solve(next, scratch)) {
+            *g = *next;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     arena perm = arena_create(1024L * 128);
+    arena scratch = arena_create(1024L * 1024L * 256);
     timer t;
     s8 input = read_input(argc, argv, &perm);
     s8list char_grid = get_lines(input, &perm);
@@ -253,6 +310,11 @@ int main(int argc, char **argv) {
     timer_end(&t);
     gprint(new_char_grid);
     printf("Cost is: %lld\n", calc_cost(new_char_grid));
+    b32 solved = solve(&g, scratch);
+    s8list final_char_grid = charg_from_g(&g, &perm);
+    gprint(final_char_grid);
+    printf("Final Cost is: %lld\n", calc_cost(final_char_grid));
+    printf("Found a solution: %d\n", solved);
     timer_print(&t, "computer_time", "ms");
     return 0;
 }
