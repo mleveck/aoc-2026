@@ -91,6 +91,10 @@ size ggo(const grid *g, size idx, size dir_idx) {
     return g_idx;
 }
 
+static inline b32 determined(u8 val) {
+    return (val && 1 == __builtin_popcount(val));
+}
+
 void init_pipe_dir_mask() {
     for (int di = 0; di < NDIRS; di++) {
         u8 to_dmask = DIR_MASKS[di];
@@ -174,10 +178,6 @@ b32 propagate(grid *g, size idx) {
     return 1;
 }
 
-static inline b32 determined(u8 val) {
-    return (val && 1 == __builtin_popcount(val));
-}
-
 void propagate_initial_state(grid *g) {
     grid gcopy = *g;
     for (size i = 0; i < glen(g); i++) {
@@ -238,17 +238,32 @@ i64 calc_cost(const s8list grid) {
     return cost;
 }
 
-b32 _cycle_helper(const grid *g, size idx, size to_dir_idx, size from_dir_idx,
-                  size nsteps, s8 *seen) {
+b32 _cycle_helper(const grid *g, size idx, size from_dir_idx,
+                  size nsteps, const size n_possible_conns, s8 *seen) {
+    if (!valid_idx(g, idx)) {
+        return 0;
+    }
+    if (seen->data[idx]){
+        if (nsteps < n_possible_conns) {
+            return 0;
+        }
+        return 1;
+    }
+    seen->data[idx] = 1;
     u8 dom = gget(g, idx);
     i32 dom_size = __builtin_popcount(dom);
     assert(0 < dom_size);
     if (dom_size > 1)
         return 1; // we hit an unassigned node
-    return 1;
+    size pipe_idx = __builtin_ctz(dom);
+    u8 dmasks = PIPE_TO_DIRS[pipe_idx];
+    u8 next_dmask = dmasks & (~(1U << from_dir_idx) & 0b1111);
+    i32 next_dir_idx = __builtin_ctz(next_dmask);
+    size next_g_idx = ggo(g, idx, next_dir_idx);
+    return _cycle_helper(g, next_g_idx, (next_dir_idx + 2) % NDIRS, nsteps + 1, n_possible_conns, seen);
 }
 
-b32 validate_cycle(const grid *g, size idx, arena scratch) {
+b32 validate_cycle(const grid *g, size idx, const size n_possible_conns, arena scratch) {
     u8 dom = gget(g, idx);
     i32 pipe_idx = __builtin_ctz(dom);
     u8 dir_mask = PIPE_TO_DIRS[pipe_idx];
@@ -256,13 +271,14 @@ b32 validate_cycle(const grid *g, size idx, arena scratch) {
     dir_mask &= dir_mask - 1;
     i32 dir_idx2 = __builtin_ctz(dir_mask);
     s8 seen = new_s8(glen(g), glen(g), &scratch);
-    return (_cycle_helper(g, idx, dir_idx1, dir_idx2, 0, &seen) &&
-            _cycle_helper(g, idx, dir_idx2, dir_idx1, 0, &seen));
+    s8 seen2 = new_s8(glen(g), glen(g), &scratch);
+    return (_cycle_helper(g, idx, dir_idx2, 0, n_possible_conns, &seen) &&
+            _cycle_helper(g, idx, dir_idx1, 0, n_possible_conns, &seen2));
 }
 
-b32 solve(grid *g, arena scratch) {
+b32 solve(grid *g, size n_possible_conns, size depth, arena scratch) {
     size best_var_idx = -1;
-    i32 min_choices = 7;
+    i32 min_choices = 8;
     for (size i = 0; i < glen(g); i++) {
         u8 dom = gget(g, i);
         if (!determined(dom)) {
@@ -276,20 +292,26 @@ b32 solve(grid *g, arena scratch) {
         }
     }
     if (-1 == best_var_idx) {
-        return 1;
+        printf("got here\n");
+        size start_idx = 0;
+        while(PIPE_MASK['#'] == gget(g, start_idx)){
+            start_idx++;
+        }
+        return validate_cycle(g, start_idx, n_possible_conns, scratch);
     }
     u8 dom = gget(g, best_var_idx);
+    grid *next = new (&scratch, grid, 1);
     while (dom) {
         i32 pipe_idx = __builtin_ctz(dom);
         dom &= dom - 1;
-        grid *next = new (&scratch, grid, 1);
         *next = *g;
         gset(next, best_var_idx, 1U << pipe_idx);
-        if (propagate(next, best_var_idx) && solve(next, scratch)) {
+        if (prune(next, gget(next, best_var_idx)) && propagate(next, best_var_idx) && validate_cycle(next, best_var_idx, n_possible_conns, scratch) && solve(next, n_possible_conns, depth + 1, scratch)) {
             *g = *next;
             return 1;
         }
     }
+    // printf("Reached depth %zu\n", depth);
     return 0;
 }
 
@@ -310,7 +332,16 @@ int main(int argc, char **argv) {
     timer_end(&t);
     gprint(new_char_grid);
     printf("Cost is: %lld\n", calc_cost(new_char_grid));
-    b32 solved = solve(&g, scratch);
+
+    size brick_count = 0;
+    for (size i = 0; i < glen(&g); i++) {
+        if (PIPE_MASK['#'] ==gget(&g, i)){
+            brick_count++;
+        }
+    }
+    size n_possible_conns = glen(&g) - brick_count;
+
+    b32 solved = solve(&g, n_possible_conns, 0, scratch);
     s8list final_char_grid = charg_from_g(&g, &perm);
     gprint(final_char_grid);
     printf("Final Cost is: %lld\n", calc_cost(final_char_grid));
