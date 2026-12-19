@@ -415,6 +415,24 @@ static inline i64 to_long(s8 str, arena scratch) {
     return num;
 }
 
+static inline f64 to_f64(s8 str, arena scratch) {
+    u8 *cstr = tocstr(str, &scratch);
+    char *endptr;
+    errno = 0;
+    f64 num = strtod((char *)cstr, &endptr);
+    if ((char *)cstr == endptr || errno == ERANGE || *endptr != '\0') {
+        fprintf(stderr, "Error parsing integer or out of bounds parsing %s.\n",
+                cstr);
+        exit(1);
+    }
+    if (*endptr != '\0') {
+        fprintf(stderr,
+                "Parsed error for %s.  Terminated parsing on unexpected "
+                "character %d\n",
+                cstr, *endptr);
+    }
+    return num;
+}
 
 typedef struct {
     u32 *data;

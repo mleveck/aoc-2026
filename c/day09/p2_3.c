@@ -113,7 +113,7 @@ void setup_grid(s8list char_grid, grid *g) {
 }
 
 s8list char_graph_from_graph(const grid *g, arena *perm) {
-    s8list charg = new_s8list(g->nrow, 0, perm);
+    s8list char_g = new_s8list(g->nrow, 0, perm);
     for (size r = 0; r < g->nrow; r++) {
         s8 row = new_s8(g->ncol, 0, perm);
         for (size c = 0; c < g->ncol; c++) {
@@ -125,9 +125,9 @@ s8list char_graph_from_graph(const grid *g, arena *perm) {
             }
             append_u8(&row, pchar);
         }
-        append_s8(&charg, row);
+        append_s8(&char_g, row);
     }
-    return charg;
+    return char_g;
 }
 
 void gprint(const s8list grid) {
@@ -341,13 +341,13 @@ int main(int argc, char **argv) {
     }
     size n_possible_conns = glen(&g) - brick_count;
     propagate_initial_state(&g, n_possible_conns, scratch);
-    s8list new_char_grid = char_graph_from_graph(&g, &perm);
-    timer_end(&t);
-    gprint(new_char_grid);
-    printf("Initial cost is: %lld\n", calc_cost(new_char_grid));
+    // s8list new_char_grid = char_graph_from_graph(&g, &perm);
+    //gprint(new_char_grid);
+    //printf("Initial cost is: %lld\n", calc_cost(new_char_grid));
 
     b32 solved = solve(&g, n_possible_conns, scratch);
     s8list final_char_grid = char_graph_from_graph(&g, &perm);
+    timer_end(&t);
     gprint(final_char_grid);
     printf("Found a solution: %d\n", solved);
     printf("Final Cost is: %lld\n", calc_cost(final_char_grid));
