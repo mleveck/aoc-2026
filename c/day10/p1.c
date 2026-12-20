@@ -148,8 +148,8 @@ i64 solve(grid g, size sidx, arena scratch){
 }
 
 int main(int argc, char **argv) {
-    arena perm = arena_create(1024L * 1024L * 4);
-    arena scratch = arena_create(1024L * 1024 * 4);
+    arena perm = arena_create(1024L * 80);
+    arena scratch = arena_create(1024L * 80);
     s8 input = read_input(argc, argv, &perm);
     timer t;
     timer_start(&t);
@@ -158,8 +158,9 @@ int main(int argc, char **argv) {
     i64 ans = 1;
     for (size gidx = 0; gidx < grids.len; gidx++){
         grid g = grids.data[gidx];
-        // gprint(g);
+        //gprint(g);
         i64list starts = get_robot_starts(g, &perm);
+        printf("Grid len %lld, starts len %zu\n", glen(g), starts.len);
         i64 gans = 0;
         for(size sidx = 0; sidx < starts.len; sidx++){
             i64 start = starts.data[sidx];

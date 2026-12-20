@@ -13,9 +13,10 @@
 // Stealing from https://nullprogram.com/blog/2023/10/08/
 typedef uint8_t u8;
 typedef int8_t  i8;
-typedef int16_t  i16;
+typedef int16_t i16;
 typedef int32_t b32;
 typedef int32_t i32;
+typedef uint16_t u16;
 typedef uint32_t u32;
 typedef uint64_t u64;
 typedef long long i64;
@@ -123,6 +124,11 @@ RET:
     return fstr;
 }
 
+typedef struct i16list {
+    i16 *data;
+    size len;
+} i16list;
+
 typedef struct i32list {
     i32 *data;
     size len;
@@ -141,6 +147,17 @@ static inline i64list new_i64list(size cap, size len, arena* a){
 }
 
 static inline void append_i64(i64list *l, i64 num){
+    l->data[l->len++] = num;
+}
+
+static inline i16list new_i16list(size cap, size len, arena* a){
+    i16list l = {0};
+    l.len = len;
+    l.data = new(a, i16, cap);
+    return l;
+}
+
+static inline void append_i16(i16list *l, i16 num){
     l->data[l->len++] = num;
 }
 

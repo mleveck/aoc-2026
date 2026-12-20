@@ -31,11 +31,10 @@ static inline void append_grid(gridlist *l, grid g) { l->data[l->len++] = g; }
 
 static inline size glen(grid g) { return g.w * g.h; }
 
-//static inline size rc2idx(grid g, size r, size c) { return r * g.w + c; }
 
 typedef struct {
     i16list idxs;
-    i64 depth;
+    i32 depth;
 } ditup;
 
 typedef struct {
@@ -144,16 +143,25 @@ static inline b32 i16lequals(const i16list l1, const i16list l2){
     return l1.len == l2.len && !memcmp(l1.data, l2.data, l1.len * sizeof(i16));
 }
 
-b32 is_member(i16lset **m, i16list key, arena *perm){
+b32 is_member(i16lset **m, i16list key){
     for(u64 h = hash(key); *m; h<<=2){
         if(i16lequals(key, (*m)->key)){
             return 1;
         }
-        m = &(*m)->child[h>>2];
+        m = &(*m)->child[h>>62];
+    }
+    return 0;
+}
+
+void insert(i16lset **m, i16list key, arena *perm){
+    for(u64 h = hash(key); *m; h<<=2){
+        if(i16lequals(key, (*m)->key)){
+            return;
+        }
+        m = &(*m)->child[h>>62];
     }
     *m = new(perm, i16lset, 1);
     (*m)->key = key;
-    return 0;
 }
 
 static inline b32 is_target(const grid g, const i16list idxs){
@@ -191,23 +199,26 @@ static inline ditup gen_new_pos(const grid g, const ditup pos, size di, arena *p
     return new_pos;
 }
 
+static inline b32 has_been_seen(i16lset *seen, const grid g, ditup p, size di, arena scratch){
+    ditup new_pos = gen_new_pos(g, p, di, &scratch);
+    return is_member(&seen, new_pos.idxs);
+}
+
 i64 solve(const grid g, const i16list starts, arena scratch){
     i16lset *seen = 0;
-    diqueue q = new_iqueue(glen(g),&scratch);
+    diqueue q = new_iqueue(128 * 1024 * 1024,&scratch);
     push(&q, (ditup){.depth=0, .idxs=starts});
     while (q.len) {
         ditup p = popl(&q);
-        if(is_member(&seen, p.idxs, &scratch)) {
-            continue;
-        }
-
         if(is_target(g, p.idxs)) {
             return p.depth;
         }
 
         for(size di = 0; di < NDIRS; di++){
-            if(valid_move(g, p.idxs, di)){
-                push(&q, gen_new_pos(g, p, di, &scratch));
+            if(valid_move(g, p.idxs, di) && !has_been_seen(seen, g, p,di, scratch)){
+                ditup new_pos = gen_new_pos(g, p, di, &scratch);
+                insert(&seen, new_pos.idxs, &scratch);
+                push(&q, new_pos);
             }
         }
     }
@@ -217,7 +228,7 @@ i64 solve(const grid g, const i16list starts, arena scratch){
 
 int main(int argc, char **argv) {
     arena perm = arena_create(1024L * 80);
-    arena scratch = arena_create(1024L * 80);
+    arena scratch = arena_create(1024L * 1024L * 1024L * 20L);
     s8 input = read_input(argc, argv, &perm);
     timer t;
     timer_start(&t);
@@ -229,13 +240,9 @@ int main(int argc, char **argv) {
         //gprint(g);
         i16list starts = get_robot_starts(g, &perm);
         printf("Grid len %zu, starts len %zu\n", glen(g), starts.len);
-        i64 gans = 0;
-        for(size sidx = 0; sidx < starts.len; sidx++){
-            i64 path_len = solve(g, starts, scratch);
-            printf("Grid: %zu  Dist: %lld\n", gidx, path_len);
-            gans += path_len;
-        }
-        ans *= gans;
+        i64 path_len = solve(g, starts, scratch);
+        printf("Grid: %zu  Dist: %lld\n", gidx, path_len);
+        ans *= path_len;
     }
     printf("Answer: %lld\n", ans);
 

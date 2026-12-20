@@ -206,7 +206,7 @@ i64 count_valid_inputs(f64 target, instlist prog, arena scratch) {
         swap(&input_ranges, &output_ranges);
         dedupe(&input_ranges, scratch);
     }
-
+    printf("number of range structs: %zu\n", input_ranges.len);
     for (size ridx = 0; ridx < input_ranges.len; ridx++) {
         range r = input_ranges.data[ridx];
         if (in_range(r, target))
