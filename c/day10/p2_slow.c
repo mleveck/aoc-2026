@@ -33,7 +33,8 @@ static inline size glen(grid g) { return g.w * g.h; }
 
 
 typedef struct {
-    i16list idxs;
+    i16 *idxs;
+    i16 len;
     i32 depth;
 } ditup;
 
@@ -124,28 +125,28 @@ i16list get_robot_starts(grid g, arena *perm) {
 }
 
 // borrowed and adapted from https://nullprogram.com/blog/2023/09/30/
-typedef struct i16lset i16lset;
-struct i16lset {
-    i16lset *child[4];
-    i16list     key;
+typedef struct ditupset ditupset;
+struct ditupset {
+    ditupset *child[4];
+    ditup     key;
 };
 
-static inline u64 hash(const i16list l){
+static inline u64 hash(const ditup dit){
     u64 h = 0x10000;
-    for(size i = 0; i < l.len; i++){
-        h ^= (u16)l.data[i];
+    for(size i = 0; i < dit.len; i++){
+        h ^= (u16)dit.idxs[i];
         h *= 1111111111111111111u;
     }
     return h;
 }
 
-static inline b32 i16lequals(const i16list l1, const i16list l2){
-    return l1.len == l2.len && !memcmp(l1.data, l2.data, l1.len * sizeof(i16));
+static inline b32 ditequals(const ditup l1, const ditup l2){
+    return l1.len == l2.len && !memcmp(l1.idxs, l2.idxs, l1.len * sizeof(i16));
 }
 
-b32 is_member(i16lset **m, i16list key){
+b32 is_member(ditupset **m, ditup key){
     for(u64 h = hash(key); *m; h<<=2){
-        if(i16lequals(key, (*m)->key)){
+        if(ditequals(key, (*m)->key)){
             return 1;
         }
         m = &(*m)->child[h>>62];
@@ -153,20 +154,20 @@ b32 is_member(i16lset **m, i16list key){
     return 0;
 }
 
-void insert(i16lset **m, i16list key, arena *perm){
+void insert(ditupset **m, ditup key, arena *perm){
     for(u64 h = hash(key); *m; h<<=2){
-        if(i16lequals(key, (*m)->key)){
+        if(ditequals(key, (*m)->key)){
             return;
         }
         m = &(*m)->child[h>>62];
     }
-    *m = new(perm, i16lset, 1);
+    *m = new(perm, ditupset, 1);
     (*m)->key = key;
 }
 
-static inline b32 is_target(const grid g, const i16list idxs){
-    for(size i = 0; i < idxs.len; i++){
-        i16 idx = idxs.data[i];
+static inline b32 is_target(const grid g, const ditup dit){
+    for(size i = 0; i < dit.len; i++){
+        i16 idx = dit.idxs[i];
         if('S' != g.cells[idx]){
             return 0;
         }
@@ -199,15 +200,15 @@ static inline ditup gen_new_pos(const grid g, const ditup pos, size di, arena *p
     return new_pos;
 }
 
-static inline b32 has_been_seen(i16lset *seen, const grid g, ditup p, size di, arena scratch){
+static inline b32 has_been_seen(ditupset *seen, const grid g, ditup p, size di, arena scratch){
     ditup new_pos = gen_new_pos(g, p, di, &scratch);
     return is_member(&seen, new_pos.idxs);
 }
 
 i64 solve(const grid g, const i16list starts, arena scratch){
-    i16lset *seen = 0;
+    ditupset *seen = 0;
     diqueue q = new_iqueue(128 * 1024 * 1024,&scratch);
-    push(&q, (ditup){.depth=0, .idxs=starts});
+    push(&q, (ditup){.depth=0, .idxs=starts.data, .len=starts.len});
     while (q.len) {
         ditup p = popl(&q);
         if(is_target(g, p.idxs)) {

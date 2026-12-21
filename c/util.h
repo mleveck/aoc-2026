@@ -59,6 +59,7 @@ static inline void *alloc(arena *a, ptrdiff_t size, ptrdiff_t align,
     ptrdiff_t padding = -(uintptr_t)a->beg & (align - 1);
     ptrdiff_t available = a->end - a->beg - padding;
     if (available < 0 || count > available / size) {
+        perror("ran out of memory\n");
         abort(); // one possible out-of-memory policy
     }
     void *p = a->beg + padding;
