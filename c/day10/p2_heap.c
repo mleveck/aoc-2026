@@ -225,15 +225,16 @@ b32 is_member(ditupset **m, i16 *key, i16 len) {
     return 0;
 }
 
-void insert(ditupset **m, i16 *key, i16 len, arena *perm) {
+b32 insert(ditupset **m, i16 *key, i16 len, arena *perm) {
     for (u64 h = hash(key, len); *m; h <<= 2) {
         if (ditequals(key, (*m)->key, len)) {
-            return;
+            return 0;
         }
         m = &(*m)->child[h >> 62];
     }
     *m = new (perm, ditupset, 1);
     (*m)->key = key;
+    return 1;
 }
 
 static inline b32 is_target(const grid g, const ditup dit) {
@@ -291,7 +292,7 @@ i64 solve(const grid g, const i16list starts, const i16list ends,
     diq_push(&q, start);
     while (q.len) {
         ditup p = popl(&q);
-        insert(&seen,p.idxs, p.len, &scratch);
+        if(!insert(&seen,p.idxs, p.len, &scratch)) continue;
         if (is_target(g, p)) {
             return p.depth;
         }
