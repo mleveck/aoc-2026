@@ -1,6 +1,5 @@
 #include "../timing.h"
 #include "../util.h"
-#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,17 +9,14 @@
 
 typedef struct {
     i64 tf_cost[NDIRS][NDIRS];
-    i16 connects[NDIRS][NDIRS];
+    u8 connects[NDIRS][NDIRS];
 } gblock;
 
-typedef gblock **grid;
 typedef gblock gblockmap[128];
 
 typedef struct {
     size r, c;
 } vec2;
-
-b32 vec2eq(vec2 p1, vec2 p2) { return p1.r == p2.r && p1.c == p2.c; }
 
 typedef struct {
     i64 cost;
@@ -33,6 +29,12 @@ typedef struct {
     size len;
     size cap;
 } vcqueue;
+
+static const vec2 DIRS[4] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
+static gblockmap levels[10];
+static i16 width;
+
+b32 vec2eq(vec2 p1, vec2 p2) { return p1.r == p2.r && p1.c == p2.c; }
 
 vcqueue new_vcqueue(size cap, arena *a) {
     vcqueue q;
@@ -92,10 +94,6 @@ static vc pop(vcqueue *q) {
     }
     return top;
 }
-
-static const vec2 DIRS[4] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
-static i16 width;
-static gblockmap levels[10];
 
 void print_s8list(s8list sl) {
     for (size i = 0; i < sl.len; i++) {
@@ -266,17 +264,6 @@ void djikstra(const s8list rroom, const gblockmap map, i64list *costmap,
             }
         }
     }
-}
-
-i64 mini64(i64list l) {
-    i64 min = COST_INF;
-    size min_cost_idx = -1;
-    for (size i = 0; i < l.len; i++) {
-        i64 cand = l.data[i];
-        min = cand < min ? cand : min;
-        min_cost_idx = cand < min ? i : min_cost_idx;
-    }
-    return min_cost_idx;
 }
 
 gblock gen_block_level(s8list rroom, i32 level, arena scratch) {

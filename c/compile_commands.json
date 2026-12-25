@@ -1,128 +1,260 @@
 [
   {
-    "directory": "/home/mleveck/src/aoc-2026/c",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -c -x c util.h",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3 -c -x c util.h",
     "file": "util.h"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day01",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day01",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day01",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day01",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
     "file": "p2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1_2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day02",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day02",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_2.c",
     "file": "p1_2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
-    "file": "p1.c"
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day02",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day02",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
     "file": "p2_2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
-    "file": "p2.c"
-  }
-,
-  {
-    "directory": "/home/mleveck/src/aoc-2026/c/day02",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_orig.c",
-    "file": "p2_orig.c"
-  }
-,
-  {
-    "directory": "/home/mleveck/src/aoc-2026/c/day03",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day03",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day03",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day03",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_2.c",
+    "file": "p1_2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day03",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day03",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
     "file": "p2_2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day03",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
-    "file": "p2.c"
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day03",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_debug.c",
+    "file": "p2_debug.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day04",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day04",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day04",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day04",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
     "file": "p2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day05",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day05",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day05",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day05",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day06",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day06",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3 -DDEBUG -I/opt/homebrew/lib/pkgconfig/../../Cellar/z3/5.4.2/lib/pkgconfig/../../include -L/opt/homebrew/lib/pkgconfig/../../Cellar/z3/5.4.2/lib/pkgconfig/../../lib -lz3 -lm -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day07",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day07",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3  -I/opt/homebrew/lib/pkgconfig/../../Cellar/z3/5.4.2/lib/pkgconfig/../../include -L/opt/homebrew/lib/pkgconfig/../../Cellar/z3/5.4.2/lib/pkgconfig/../../lib -lz3 -lm -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day08",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day08",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_2.c",
+    "file": "p1_2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_3.c",
+    "file": "p1_3.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_4.c",
+    "file": "p1_4.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_5.c",
+    "file": "p1_5.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_6.c",
+    "file": "p1_6.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_7.c",
+    "file": "p1_7.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
     "file": "p2_2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day05",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2.c",
-    "file": "p2.c"
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day09",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_3.c",
+    "file": "p2_3.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day06",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day10",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
     "file": "p1.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day06",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -DDEBUG -I/usr/include/z3 -lz3 -lm -c p2_2.c",
-    "file": "p2_2.c"
-  }
-,
-  {
-    "directory": "/home/mleveck/src/aoc-2026/c/day06",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3 -DDEBUG -I/usr/include/z3 -lz3 -lm -c p2.c",
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day10",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
     "file": "p2.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day06",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_legacy.c",
-    "file": "p2_legacy.c"
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day10",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_bkp.c",
+    "file": "p2_bkp.c"
   }
 ,
   {
-    "directory": "/home/mleveck/src/aoc-2026/c/day06",
-    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/home/mleveck/src/aoc-2026/c -g -O3   -c p2_old.c",
-    "file": "p2_old.c"
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day10",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_heap.c",
+    "file": "p2_heap.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day10",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_lower_mem.c",
+    "file": "p2_lower_mem.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day10",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_slow.c",
+    "file": "p2_slow.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day11",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1.c",
+    "file": "p1.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day11",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p1_2.c",
+    "file": "p1_2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day11",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2.c",
+    "file": "p2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day11",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_2.c",
+    "file": "p2_2.c"
+  }
+,
+  {
+    "directory": "/Users/matthewleveck/src/aoc-2026/c/day11",
+    "command": "gcc -std=c99 -D_DEFAULT_SOURCE -Wall -I/Users/matthewleveck/src/aoc-2026/c -g -O3   -c p2_bkp.c",
+    "file": "p2_bkp.c"
   }
 
 ]
