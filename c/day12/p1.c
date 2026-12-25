@@ -1,16 +1,15 @@
 #include "../timing.h"
 #include "../util.h"
+#include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #define NDIRS 4
-#define UMASK 0b0001
-#define RMASK 0b0010
-#define DMASK 0b0100
-#define LMASK 0b1000
+#define COST_INF 0x7f7f7f7f7f7f7f7fLL
 
 typedef struct {
-    i16 tf_cost[NDIRS][NDIRS];
+    i64 tf_cost[NDIRS][NDIRS];
     i16 connects[NDIRS][NDIRS];
 } gblock;
 
@@ -95,8 +94,6 @@ static vc pop(vcqueue *q) {
 }
 
 static const vec2 DIRS[4] = {{-1, 0}, {0, 1}, {1, 0}, {0, -1}};
-static const u8 DIR_MASKS[4] = {0b0001, 0b0010, 0b0100, 0b1000};
-u8 PIPE_DIR_MASK[4][7] = {0};
 static i16 width;
 static gblockmap levels[10];
 
@@ -106,6 +103,8 @@ void print_s8list(s8list sl) {
         printf("%.*s\n", (int)s.len, s.data);
     }
 }
+
+static inline size reverse(size dir_idx) { return (dir_idx + 2) % NDIRS; }
 
 s8ll gen_mundane_map(s8list lines, arena *perm, arena scratch) {
     s8ll mundane_map = {.len = 128, .data = new (perm, s8list, 128)};
@@ -219,7 +218,8 @@ gblock gen_initial_block(s8list mroom, arena scratch) {
         for (size di_end = di_start + 1; di_end < NDIRS; di_end++) {
             i64 cost = gen_initial_path_len(mroom, doors[di_start],
                                             doors[di_end], scratch);
-            if (-1 == cost) continue;
+            if (-1 == cost)
+                continue;
             block.connects[di_start][di_end] = 1;
             block.connects[di_end][di_start] = 1;
             block.tf_cost[di_start][di_end] = cost;
@@ -229,11 +229,101 @@ gblock gen_initial_block(s8list mroom, arena scratch) {
     return block;
 }
 
-void fill_intial_block_map(s8ll mundane_map, s8 keys, gblockmap blockmap, arena scratch){
-    for (size i = 0; i < keys.len; i++){
+void fill_intial_block_map(s8ll mundane_map, s8 keys, gblockmap blockmap,
+                           arena scratch) {
+    for (size i = 0; i < keys.len; i++) {
         u8 key = keys.data[i];
         s8list mroom = mundane_map.data[key];
         blockmap[key] = gen_initial_block(mroom, scratch);
+    }
+}
+
+void djikstra(const s8list rroom, const gblockmap map, i64list *costmap,
+              vc start, arena scratch) {
+    vcqueue q = new_vcqueue(costmap->len, &scratch);
+    push(&q, start);
+    while (q.len) {
+        vc pos = pop(&q);
+        i64 prior_cost =
+            costmap->data[pos.p.r * width * NDIRS + pos.p.c * NDIRS + pos.fdir];
+        if (pos.cost > prior_cost)
+            continue;
+        u8 key = rroom.data[pos.p.r].data[pos.p.c];
+        gblock block = map[key];
+        for (size di = 0; di < NDIRS; di++) {
+            vec2 next_point = go(pos.p, di);
+            if (valid(next_point) && block.connects[pos.fdir][di]) {
+                i64 new_cost = pos.cost + block.tf_cost[pos.fdir][di] + 1;
+                if (new_cost < costmap->data[next_point.r * width * NDIRS +
+                                             next_point.c * NDIRS + reverse(di)]) {
+                    costmap->data[next_point.r * width * NDIRS +
+                                  next_point.c * NDIRS + reverse(di)] =
+                        new_cost;
+                    vc next_vc = {
+                        .p = next_point, .cost = new_cost, .fdir = reverse(di)};
+                    push(&q, next_vc);
+                }
+            }
+        }
+    }
+}
+
+i64 mini64(i64list l) {
+    i64 min = COST_INF;
+    size min_cost_idx = -1;
+    for (size i = 0; i < l.len; i++) {
+        i64 cand = l.data[i];
+        min = cand < min ? cand : min;
+        min_cost_idx = cand < min ? i : min_cost_idx;
+    }
+    return min_cost_idx;
+}
+
+gblock gen_block_level(s8list rroom, i32 level, arena scratch) {
+    gblock block = {0};
+    i64list costmap =
+        new_i64list(width * width * NDIRS, width * width * NDIRS, &scratch);
+    vec2 doors[4] = {{0, width / 2},
+                     {width / 2, width - 1},
+                     {width - 1, width / 2},
+                     {width / 2, 0}};
+    for (size di_start = 0; di_start < NDIRS - 1; di_start++) {
+        memset(costmap.data, 0x7f, costmap.len * sizeof(costmap.data[0]));
+        vc start_vc = {.p = doors[di_start], .cost = 0, .fdir = di_start};
+        djikstra(rroom, levels[level - 1], &costmap, start_vc, scratch);
+        for (size di_end = di_start + 1; di_end < NDIRS; di_end++) {
+            size costs_start_idx =
+                doors[di_end].r * width * NDIRS + doors[di_end].c * NDIRS;
+            size costs_end_idx = costs_start_idx + NDIRS;
+            i64list costs = slice_i64l(costmap, costs_start_idx, costs_end_idx);
+            i64 mincost = COST_INF;
+            for (size ent_di = 0; ent_di < costs.len; ent_di++) {
+                size exit_di = di_end;
+                i64 ent_cost = costs.data[ent_di];
+                if (ent_cost < COST_INF) {
+                    u8 key = rroom.data[doors[di_end].r].data[doors[di_end].c];
+                    gblock exit_block = levels[level - 1][key];
+                    u64 cost = ent_cost + exit_block.tf_cost[ent_di][exit_di];
+                    if (cost < mincost &&
+                        exit_block.connects[ent_di][exit_di]) {
+                        mincost = cost;
+                        block.connects[di_start][di_end] = 1;
+                        block.connects[di_end][di_start] = 1;
+                        block.tf_cost[di_start][di_end] = mincost;
+                        block.tf_cost[di_end][di_start] = mincost;
+                    }
+                }
+            }
+        }
+    }
+    return block;
+}
+
+void set_level(s8ll recursive_map, s8 keys, i32 level, arena scratch) {
+    for (size ki = 0; ki < keys.len; ki++) {
+        u8 key = keys.data[ki];
+        s8list rroom = recursive_map.data[key];
+        levels[level][key] = gen_block_level(rroom, level, scratch);
     }
 }
 
@@ -247,9 +337,13 @@ int main(int argc, char **argv) {
     s8ll mundane_map = gen_mundane_map(lines, &perm, scratch);
     s8ll recursive_map = gen_recursive_map(lines, &perm, scratch);
     s8 keys = gen_keys(lines, &perm, scratch);
-    gblockmap initial_map = {0};
-    fill_intial_block_map(mundane_map, keys, &initial_map, scratch);
-    timer_end(&t);
+    fill_intial_block_map(mundane_map, keys, levels[0], scratch);
+    for (size li = 1; li < countof(levels); li++) {
+        set_level(recursive_map, keys, li, scratch);
+        printf("T left to right cost at level %zu is %lld\n", li, levels[li]['T'].tf_cost[3][1]);
+        timer_end(&t);
+    }
+    printf("Answer is: %lld\n", levels[9]['T'].tf_cost[3][1]);
     timer_print(&t, "computer_time", "ms");
     return 0;
 }
