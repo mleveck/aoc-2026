@@ -20,7 +20,7 @@ CFLAGS="-std=c99 -D_DEFAULT_SOURCE -Wall -I$REPO_ROOT -g -O3"
 extra_flags() {
     local day="$1" part="$2"
     case "$day/$part" in
-        day06/p2|day06/p2_2) echo "$(pkg-config --cflags --libs z3) -lm" ;;
+        day06/p2|day06/p2_2|day07/p2) echo "$(pkg-config --cflags --libs z3) -lm" ;;
     esac
 }
 
